@@ -1,0 +1,17 @@
+Roundness Chromatic Encoding (extension)
+
+This extension adds two new drawable shapes, Circle(center, radius) and
+Arc(center, radius, start_angle, end_angle), so programs can mix straight
+segments with curved geometry. The renderer tessellates each circle and arc into
+a polyline so the existing canvas reveal animation still works unchanged.
+
+The main feature is automatic stroke coloring driven by each path's intrinsic
+geometry rather than a single fixed color. For every path we compute a
+roundness score between 0 and 1: straight Line shapes score 0, a full Circle
+scores 1, and an Arc scores the fraction of a full turn it sweeps (for example
+a quarter circle is 0.25). We also derive an orientation angle (line heading
+or arc midpoint). Hue maps primarily from roundness so cool tones mark sharp
+corners and warm tones mark curved strokes; orientation nudges hue so similar
+arcs remain distinguishable. Saturation rises with roundness so curves read more
+vividly. The new library example "round_spectrum" demonstrates lines, arcs, and
+circles in one drawing.

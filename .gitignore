@@ -1,0 +1,8 @@
+/build/
+/public/
+node_modules/
+.DS_Store
+.provenance/
+.provenance-manifest
+.server_logs/
+*.zip
