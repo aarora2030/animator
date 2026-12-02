@@ -60,6 +60,7 @@ pub type Msg {
   SetSpeedSlider(String)
   SelectDrawing(String)
   ToggleCode
+  ResetAnim
   PlayAnim
   PauseAnim
 }
@@ -175,9 +176,17 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
       effect.from(fn(_) { render.set_speed(0.0) }),
     )
 
+    ResetAnim -> #(
+      Model(..model, paused: False),
+      effect.batch([
+        effect.from(fn(_) { render.reset_clock() }),
+        apply_speed(model.speed_slider),
+      ]),
+    )
+
     PlayAnim -> #(
       Model(..model, paused: False),
-      apply_speed(model.speed_slider),
+      effect.from(fn(_) { render.play_or_restart(speed_rate(model.speed_slider)) }),
     )
 
     SetCode(text) -> persist_and_evaluate(model, text)
@@ -247,11 +256,13 @@ fn view_anim(model: Model) -> Element(Msg) {
   html.div([attr.class("canvas-area")], [
     view_reveal_code(model),
     view_controls(model),
-    html.canvas([
-      attr.id("animation-canvas"),
-      attr.class("canvas"),
-    ]),
     view_output(model),
+    html.div([attr.class("canvas-stage")], [
+      html.canvas([
+        attr.id("animation-canvas"),
+        attr.class("canvas"),
+      ]),
+    ]),
   ])
 }
 
@@ -277,6 +288,15 @@ fn view_controls(model: Model) -> Element(Msg) {
           )
         }),
       ),
+    ),
+    html.button(
+      [
+        attr.type_("button"),
+        attr.class("transport-btn"),
+        attr.title("Restart from beginning"),
+        event.on_click(ResetAnim),
+      ],
+      [html.text("↺")],
     ),
     html.button(
       [

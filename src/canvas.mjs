@@ -29,6 +29,8 @@ const MAX_FRAMES_WITHOUT_CANVAS = 600;
 // by render.gleam; each path's points are packed into a flat Float64Array so
 // the per-frame draw loop touches only contiguous numbers.
 export function setDrawing(pathList) {
+  // New geometry always plays from the beginning (empty canvas at t = 0).
+  clock = 0;
   const paths = [];
   for (const p of pathList) {
     const flat = [];
@@ -41,16 +43,13 @@ export function setDrawing(pathList) {
       end: p.end,
     });
   }
-  // Keep the current clock across drawing swaps: dragging the shape slider on an
-  // already-finished drawing shows the new shape complete, rather than restarting.
-  // `endClock` is the moment the last path finishes drawing, past which the frame
-  // loop holds time still (see frame).
   drawing = { paths, endClock: drawingEndClock(paths) };
+  lastTs = performance.now();
   if (!running) {
     running = true;
-    lastTs = performance.now();
     requestAnimationFrame(frame);
   }
+  render();
 }
 
 // The clock at which every path has fully drawn — the largest per-path finish
@@ -68,6 +67,19 @@ function drawingEndClock(paths) {
 
 export function setSpeed(r) {
   rate = r;
+}
+
+// Unpause: resume mid-animation, or rewind to 0 if the drawing already finished.
+export function playOrRestart(rate) {
+  if (drawing) {
+    const end = drawing.endClock;
+    // Small tolerance — clock is float and may sit just under `end`.
+    if (Number.isFinite(end) && clock >= end - 0.05) {
+      clock = 0;
+    }
+  }
+  setSpeed(rate);
+  render();
 }
 
 // Jump the animation back to the start (empty canvas).

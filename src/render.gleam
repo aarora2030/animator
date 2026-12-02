@@ -22,9 +22,8 @@ pub type RenderPath {
 
 /// Replace the drawing being animated in the page's
 /// `<canvas id="animation-canvas">` element. If that element doesn't appear within
-/// about 10 seconds, this logs an error to the browser console. This keeps the
-/// current time, so a drawing that replaces a finished one appears complete. To
-/// animate it from the start, also call reset_clock.
+/// about 10 seconds, this logs an error to the browser console. Resets the clock
+/// to the start so the new geometry animates from an empty canvas.
 @external(javascript, "./canvas.mjs", "setDrawing")
 pub fn set_drawing(paths: List(RenderPath)) -> Nil
 
@@ -38,6 +37,9 @@ pub fn set_speed(rate: Float) -> Nil
 /// Jump the animation back to its start, where the canvas is empty.
 @external(javascript, "./canvas.mjs", "resetClock")
 pub fn reset_clock() -> Nil
+
+@external(javascript, "./canvas.mjs", "playOrRestart")
+pub fn play_or_restart(rate: Float) -> Nil
 
 pub fn render_path(path: Path) -> RenderPath {
   let color = shape_color.stroke_color(path.shape, path.thickness)

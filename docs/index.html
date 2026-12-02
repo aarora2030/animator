@@ -10,8 +10,22 @@
 <body>
   <div id="app"></div>
   <script type="module">
-    import { main } from "./app.mjs";
-    main();
+    // Local publish uses ./app.mjs; Gradescope zips omit it and only have gleam build output.
+    async function boot() {
+      for (const url of [
+        "./app.mjs",
+        "./app.mjs",
+      ]) {
+        try {
+          const { main } = await import(url);
+          return main();
+        } catch {
+          // try next entry
+        }
+      }
+      console.error("Animator: could not load app entry (missing app.mjs?)");
+    }
+    boot();
   </script>
 </body>
 </html>

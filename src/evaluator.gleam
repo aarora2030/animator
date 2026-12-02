@@ -136,7 +136,7 @@ fn eval(expr: Expr, env: Env) -> Result(Value, EvalError) {
         Error(any) -> Error(any)
         Ok(value) -> {
           case find_arm(value, arms) {
-            Error(b) -> Error(errors.NoMatchingCase)
+            Error(_) -> Error(errors.NoMatchingCase)
             Ok(#(bindings, body)) -> eval(body, extend(env, bindings))
           }
         }

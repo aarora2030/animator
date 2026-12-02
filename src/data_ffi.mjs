@@ -21,6 +21,14 @@ export function storageSet(key, value) {
   }
 }
 
+export function storageRemove(key) {
+  try {
+    globalThis.localStorage.removeItem(key);
+  } catch (error) {
+    console.error(`Couldn't remove storage: ${error.message}`);
+  }
+}
+
 // Ask the user to name a new drawing; "" (empty string) means they cancelled.
 export function promptDrawingName() {
   const name = window.prompt("Name for the new drawing:");

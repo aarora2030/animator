@@ -35,6 +35,15 @@ pub type Library {
 
 pub const storage_key = "animator.library"
 
+/// Bump when built-in examples change so saved libraries refresh once (keeps custom
+/// drawings after that until the next bump).
+pub const library_version = "2"
+
+pub const library_version_key = "animator.library.version"
+
+@external(javascript, "./data_ffi.mjs", "storageRemove")
+fn storage_remove(key: String) -> Nil
+
 pub fn from_examples() -> Library {
   case examples.all {
     [#(name, _), ..] -> Library(examples.all, name)
@@ -43,14 +52,44 @@ pub fn from_examples() -> Library {
 }
 
 pub fn load() -> Library {
-  case storage_get(storage_key) {
+  case storage_get(library_version_key) {
+    Ok(v) if v == library_version -> load_saved_library()
+    _ -> reset_library_from_examples()
+  }
+}
+
+fn load_saved_library() -> Library {
+  let lib = case storage_get(storage_key) {
     Ok(json) ->
       case json.parse(json, library_decoder()) {
-        Ok(lib) -> lib
+        Ok(saved) -> saved
         Error(_) -> from_examples()
       }
     Error(Nil) -> from_examples()
   }
+  let lib = merge_builtin_examples(lib)
+  save(lib)
+  lib
+}
+
+fn reset_library_from_examples() -> Library {
+  storage_remove(storage_key)
+  let lib = from_examples()
+  save(lib)
+  storage_set(library_version_key, library_version)
+  lib
+}
+
+/// Add any examples from examples.all that are not already in the library (so new
+/// starter drawings appear without clearing localStorage).
+fn merge_builtin_examples(lib: Library) -> Library {
+  list.fold(examples.all, lib, fn(acc, drawing) {
+    let #(name, source) = drawing
+    case list.any(acc.drawings, fn(d) { d.0 == name }) {
+      True -> acc
+      False -> Library([#(name, source), ..acc.drawings], acc.current)
+    }
+  })
 }
 
 pub fn save(lib: Library) -> Nil {
