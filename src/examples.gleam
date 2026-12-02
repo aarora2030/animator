@@ -105,6 +105,30 @@ fn spokes_out(n: Int, i: Int) -> List(Path) {
 ",
   ),
   #(
+    "line_fan",
+    "fn draw(shape_slider: Int) -> List(Path) {
+  let n = 10 + shape_slider / 10
+  let rad = 180 + shape_slider / 2
+  line_fan(0, n, rad)
+}
+
+fn line_fan(i: Int, n: Int, rad: Int) -> List(Path) {
+  case i >= n {
+    True -> []
+    False -> {
+      let a = i * 360 / n
+      let x = rad * a / 90
+      let y = rad * { 90 - a } / 90
+      [
+        Path(Line(Point(0, 0), Point(x, y)), i, i + 8, 2 + i % 5),
+        ..line_fan(i + 1, n, rad)
+      ]
+    }
+  }
+}
+",
+  ),
+  #(
     "tree",
     "fn draw(shape_slider: Int) -> List(Path) {
   let depth = 4 + shape_slider / 20

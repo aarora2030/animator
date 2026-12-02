@@ -1,17 +1,22 @@
 Roundness Chromatic Encoding (extension)
 
-This extension adds two new drawable shapes, Circle(center, radius) and
-Arc(center, radius, start_angle, end_angle), so programs can mix straight
-segments with curved geometry. The renderer tessellates each circle and arc into
-a polyline so the existing canvas reveal animation still works unchanged.
+The rendering extension is automatic stroke coloring plus curve tessellation.
+Colors are not random and not chosen by the artist in code: every path gets an
+hex color computed from that path's shape and thickness by fixed geometric rules.
+The same shape at the same size always gets the same color.
 
-The main feature is automatic stroke coloring driven by each path's intrinsic
-geometry rather than a single fixed color. For every path we compute a
-roundness score between 0 and 1: straight Line shapes score 0, a full Circle
-scores 1, and an Arc scores the fraction of a full turn it sweeps (for example
-a quarter circle is 0.25). We also derive an orientation angle (line heading
-or arc midpoint). Hue maps primarily from roundness so cool tones mark sharp
-corners and warm tones mark curved strokes; orientation nudges hue so similar
-arcs remain distinguishable. Saturation rises with roundness so curves read more
-vividly. The new library example "round_spectrum" demonstrates lines, arcs, and
-circles in one drawing.
+Circles and arcs are part of the project language; this work wires them through
+shape_curve, which samples each circle or arc into a polyline so the existing
+canvas reveal animation is unchanged, and shape_color, which implements the rules.
+render.render_path calls shape_color on every path before drawing.
+
+Rules (see shape_color.gleam): compute roundness in [0, 1] (Line 0, Circle 1, Arc
+sweep/360) and orientation in degrees (line direction or arc midpoint). Lines:
+hue equals orientation around the full color wheel. Circles: fixed violet (full
+roundness). Arcs: hue is roundness*140 + midpoint angle so different arcs and
+sweeps land on different hues. Saturation grows with roundness and thickness;
+lightness grows with thickness.
+
+Compared to the starter app, render_path took one constant stroke color for every
+path; now each path's color is derived from its geometry. Library drawings
+round_spectrum and line_fan show the rules; Problem 14 video demonstrates them.

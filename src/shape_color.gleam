@@ -11,10 +11,22 @@ fn line_angle_deg(ax: Float, ay: Float, bx: Float, by: Float) -> Float
 /// CSS hex color (#rrggbb) for a path from its shape and thickness.
 pub fn stroke_color(shape: Shape, thickness: Float) -> String {
   let #(roundness, orientation) = metrics(shape)
-  let hue = float_mod(roundness *. 260.0 +. orientation *. 0.35, 360.0)
-  let sat = 48.0 +. roundness *. 38.0
+  let hue = hue_degrees(shape, roundness, orientation)
+  let sat =
+    float.clamp(48.0 +. roundness *. 38.0 +. thickness *. 2.5, min: 40.0, max: 90.0)
   let light = float.clamp(50.0 +. thickness *. 0.8, min: 42.0, max: 68.0)
   hsl_to_hex(hue, sat, light)
+}
+
+/// Line: hue follows heading across the full wheel. Circle: fixed violet
+/// (maximum roundness). Arc: roundness sets the base band; midpoint angle spreads hue.
+fn hue_degrees(shape: Shape, roundness: Float, orientation: Float) -> Float {
+  case shape {
+    Line(..) -> float_mod(orientation, 360.0)
+    Circle(..) -> 262.0
+    Arc(..) ->
+      float_mod(roundness *. 140.0 +. orientation *. 1.0, 360.0)
+  }
 }
 
 fn metrics(shape: Shape) -> #(Float, Float) {

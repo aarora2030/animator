@@ -37,7 +37,7 @@ pub const storage_key = "animator.library"
 
 /// Bump when built-in examples change so saved libraries refresh once (keeps custom
 /// drawings after that until the next bump).
-pub const library_version = "2"
+pub const library_version = "3"
 
 pub const library_version_key = "animator.library.version"
 
